@@ -19,3 +19,6 @@ Thumbs.db
 
 # Virtual environment
 .venv/
+
+# Editable install metadata
+src/*.egg-info/
