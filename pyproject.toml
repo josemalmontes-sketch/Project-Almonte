@@ -4,7 +4,9 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "almonte"
-version = "0.0.0"
+version = "0.0.1"
 description = "Project Almonte package"
 readme = "README.md"
 requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "Jose Almontes", email = "jose.m.almontes@gmail.com" }]
