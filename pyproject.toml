@@ -1,0 +1,10 @@
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "almonte"
+version = "0.0.0"
+description = "Project Almonte package"
+readme = "README.md"
+requires-python = ">=3.8"
