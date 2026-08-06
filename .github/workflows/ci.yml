@@ -32,21 +32,6 @@ jobs:
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
           pip install -e .
 
-      - name: Verify package and environment (debug)
-        run: |
-          echo "=== python executable ==="
-          python -c "import sys; print(sys.executable)"
-          echo "=== sys.path ==="
-          python -c "import sys; print('\\n'.join(sys.path))"
-          echo "=== pip show almonte (if installed) ==="
-          pip show almonte || true
-          echo "=== list repo files (root) ==="
-          ls -la
-          echo "=== list src directory ==="
-          ls -la src || true
-          echo "=== try importing almonte ==="
-          python -c "import importlib, sys; print('import test:'); importlib.import_module('almonte'); print('import ok')"
-
       - name: Run tests
         run: |
           pytest -q --maxfail=1 -r a
