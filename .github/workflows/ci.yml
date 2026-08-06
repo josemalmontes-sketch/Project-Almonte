@@ -33,7 +33,5 @@ jobs:
           pip install -e .
 
       - name: Run tests
-        env:
-          PYTHONPATH: src
         run: |
           pytest -q --maxfail=1 -r a
