@@ -28,10 +28,23 @@ jobs:
 
       - name: Install dependencies and package
         run: |
-          python -m pip install --upgrade pip
+          python -m pip install --upgrade pip setuptools wheel
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
           if [ -f requirements-dev.txt ]; then pip install -r requirements-dev.txt; fi
           pip install -e .
+
+      - name: Show install output and environment (debug)
+        run: |
+          echo "=== pip list (top) ==="
+          pip list --format=columns | head -n 50
+          echo "=== pip show almonte ==="
+          pip show almonte || true
+          echo "=== python executable and cwd ==="
+          python -c "import sys, os; print(sys.executable); print(os.getcwd())"
+          echo "=== sys.path ==="
+          python -c "import sys; print('\\n'.join(sys.path))"
+          echo "=== try import almonte ==="
+          python -c "import importlib; importlib.import_module('almonte'); print('import ok')"
 
       - name: Run tests
         run: |
