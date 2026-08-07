@@ -54,3 +54,64 @@ jobs:
       - name: Run tests
         run: |
           pytest -q --maxfail=1 -r a
+
+  build-and-boot:
+    name: Build and Boot (QEMU smoke)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install build deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential gcc-multilib binutils-multiarch grub-pc-bin xorriso qemu-system-x86 musl-tools cpio
+
+      - name: Build kernel and initramfs
+        run: |
+          set -euo pipefail
+          pushd boot
+          make clean || true
+          make
+          popd
+          ls -l boot/iso/almonte.iso
+
+      - name: Boot in QEMU and capture serial
+        run: |
+          set -euo pipefail
+          rm -f serial.log || true
+          # start QEMU headless, write serial to file
+          qemu-system-i386 -m 512 -cdrom boot/iso/almonte.iso -serial file:serial.log -display none -no-reboot -boot d & QEMU_PID=$!
+          # wait up to 40s for expected output
+          for i in $(seq 1 40); do
+            if grep -q "Almonte init done" serial.log; then
+              echo "SMOKE PASSED"
+              kill $QEMU_PID || true
+              break
+            fi
+            sleep 1
+          done
+          if ! grep -q "Almonte init done" serial.log; then
+            echo "Serial output (tail):"
+            tail -n +1 serial.log || true
+            kill $QEMU_PID || true
+            exit 1
+          fi
+
+      - name: Show serial log (always)
+        if: always()
+        run: |
+          echo "=== serial.log ==="
+          if [ -f serial.log ]; then
+            tail -n +1 serial.log || true
+          else
+            echo "serial.log not found"
+          fi
+
+      - name: Upload serial log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qemu-serial-log
+          path: serial.log
