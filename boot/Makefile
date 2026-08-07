@@ -14,12 +14,17 @@ init: ../tools/init.c
 	mkdir -p iso/boot
 	cp init iso/boot/init || true
 
-iso/almonte.iso: kernel.bin grub.cfg init
+initramfs: ./tools/mkinitramfs.sh init
+	chmod +x ./tools/mkinitramfs.sh
+	./tools/mkinitramfs.sh
+
+iso/almonte.iso: kernel.bin grub.cfg initramfs
 	mkdir -p iso/boot/grub
 	cp kernel.bin iso/boot/kernel.bin
 	cp init iso/boot/init || true
+	cp initramfs.cpio iso/boot/initramfs.cpio || true
 	cp grub.cfg iso/boot/grub/grub.cfg
 	grub-mkrescue -o iso/almonte.iso iso 2>/dev/null || xorriso -as mkisofs -R -J -o iso/almonte.iso iso
 
 clean:
-	rm -f main.o kernel.bin init iso/almonte.iso
+	rm -f main.o kernel.bin init initramfs.cpio iso/almonte.iso
