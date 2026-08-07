@@ -22,3 +22,9 @@ Thumbs.db
 
 # Editable install metadata
 src/*.egg-info/
+
+# CI artifacts
+latest-run.log
+run-jobs-full.json
+run-jobs-summary.json
+job-steps.json
